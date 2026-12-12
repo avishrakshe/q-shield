@@ -31,8 +31,36 @@ function AppTabs() {
       }}
     >
       <Tabs.Screen
+        name="scan"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'scan' : 'scan-outline'} size={size} />
+          ),
+          title: 'Scan',
+        }}
+      />
+      <Tabs.Screen
+        name="exposure"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'pie-chart' : 'pie-chart-outline'} size={size} />
+          ),
+          title: 'Exposure',
+        }}
+      />
+      <Tabs.Screen
+        name="backup"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'key' : 'key-outline'} size={size} />
+          ),
+          title: 'Backup',
+        }}
+      />
+      <Tabs.Screen
         name="(wallet)"
         options={{
+          href: null,
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
           ),
