@@ -41,7 +41,17 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store",
+      "expo-background-task",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Q-Shield uses the camera only to scan token address QR codes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-notifications"
     ],
     "scheme": "q-shield",
     "slug": "q-shield",

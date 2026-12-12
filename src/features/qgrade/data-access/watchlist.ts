@@ -63,7 +63,9 @@ export function describeChange(c: WatchChange): { title: string; body: string } 
     const worse = ORDER.indexOf(c.after as Grade) > ORDER.indexOf(c.before as Grade)
     return {
       title: `${name}: grade ${worse ? 'dropped' : 'changed'} ${c.before} → ${c.after}`,
-      body: worse ? 'Fewer keys now stand between an attacker and this token. Open Q-Shield to see why.' : 'Open Q-Shield to see what changed.',
+      body: worse
+        ? 'Fewer keys now stand between an attacker and this token. Open Q-Shield to see why.'
+        : 'Open Q-Shield to see what changed.',
     }
   }
   return {
@@ -81,8 +83,10 @@ export async function checkWatchlist(signature = authoritySignature): Promise<Wa
     try {
       const r = await fetchReport(w.mint)
       const sig = signature(r)
-      if (r.grade !== w.grade) changes.push({ mint: w.mint, symbol: w.symbol, kind: 'grade', before: w.grade, after: r.grade })
-      if (sig !== w.holders) changes.push({ mint: w.mint, symbol: w.symbol, kind: 'authority', before: w.holders, after: sig })
+      if (r.grade !== w.grade)
+        changes.push({ mint: w.mint, symbol: w.symbol, kind: 'grade', before: w.grade, after: r.grade })
+      if (sig !== w.holders)
+        changes.push({ mint: w.mint, symbol: w.symbol, kind: 'authority', before: w.holders, after: sig })
       next.push({ ...w, grade: r.grade, holders: sig, checkedAt: new Date().toISOString() })
     } catch {
       next.push(w) // keep the old state; try again next time
@@ -90,6 +94,10 @@ export async function checkWatchlist(signature = authoritySignature): Promise<Wa
   }
   // keep any items added while we were checking
   const current = $watchlist.get()
-  $watchlist.set([...next, ...current.filter((c) => !next.some((n) => n.mint === c.mint))].filter((w) => current.some((c) => c.mint === w.mint)))
+  $watchlist.set(
+    [...next, ...current.filter((c) => !next.some((n) => n.mint === c.mint))].filter((w) =>
+      current.some((c) => c.mint === w.mint),
+    ),
+  )
   return changes
 }

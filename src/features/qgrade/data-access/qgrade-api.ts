@@ -98,7 +98,8 @@ async function getJson<T>(path: string, timeoutMs = 60_000): Promise<T> {
     if (!res.ok || !body) throw new Error(body?.error ?? `Q-Grade API returned HTTP ${res.status}`)
     return body
   } catch (e) {
-    if (e instanceof Error && e.name === 'AbortError') throw new Error('Q-Grade API took too long to answer. Try again.')
+    if (e instanceof Error && e.name === 'AbortError')
+      throw new Error('Q-Grade API took too long to answer. Try again.')
     throw e
   } finally {
     clearTimeout(t)

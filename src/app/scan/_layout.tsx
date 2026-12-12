@@ -11,7 +11,12 @@ export default function Layout() {
         name="index"
         options={{
           headerTitle: () => (
-            <ShellUiHeaderTitle foregroundColor={foregroundColor} icon="scan-outline" tintColor={tintColor} title="Scan" />
+            <ShellUiHeaderTitle
+              foregroundColor={foregroundColor}
+              icon="scan-outline"
+              tintColor={tintColor}
+              title="Scan"
+            />
           ),
           title: 'Scan',
         }}

@@ -1,4 +1,6 @@
 import '../global.css'
+// defines the background watchlist task at module scope, so Android can run it while the app is closed
+import '@/features/qgrade/data-access/notifications'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'

@@ -47,7 +47,8 @@ function factorValue(f: ReportFactor): string {
 export function headline(r: ExposureReport): string {
   const live = r.authorities.filter((a) => a.rotation !== 'nothing_to_steal')
   if (r.grade === 'NR') return 'We could not resolve who controls this token yet, so it is not rated.'
-  if (!live.length) return 'Nobody can mint, freeze or change this token any more. There is no authority key left to steal.'
+  if (!live.length)
+    return 'Nobody can mint, freeze or change this token any more. There is no authority key left to steal.'
   const single = live.filter((a) => a.rotation === 'bare_key')
   if (single.length)
     return `One single key can ${single.map((a) => POWER_VERB[a.power]).join(' and ')}. If that key were ever broken, the token would be in someone else's hands.`
@@ -69,7 +70,9 @@ export function QgradeUiReportCard({ report }: { report: ExposureReport }) {
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
           <View className="flex-row items-center gap-3">
-            {report.imageUrl ? <Image source={{ uri: report.imageUrl }} style={{ borderRadius: 20, height: 40, width: 40 }} /> : null}
+            {report.imageUrl ? (
+              <Image source={{ uri: report.imageUrl }} style={{ borderRadius: 20, height: 40, width: 40 }} />
+            ) : null}
             <View className="flex-1">
               <Card.Title className="text-xl font-bold">{report.symbol ?? report.asset.slice(0, 8)}</Card.Title>
               {report.name ? <Card.Description>{report.name}</Card.Description> : null}
@@ -86,7 +89,9 @@ export function QgradeUiReportCard({ report }: { report: ExposureReport }) {
           <Card.Body className="gap-1">
             <View className="flex-row items-center justify-between">
               <Text className="flex-1 text-sm text-muted">{f.label}</Text>
-              <Text style={{ color: GRADE_COLOR[f.level], fontSize: 11, fontWeight: '700' }}>{LEVEL_TEXT[f.level]}</Text>
+              <Text style={{ color: GRADE_COLOR[f.level], fontSize: 11, fontWeight: '700' }}>
+                {LEVEL_TEXT[f.level]}
+              </Text>
             </View>
             <Text className="text-2xl font-bold text-foreground">{factorValue(f)}</Text>
             <Text className="text-xs leading-relaxed text-muted">{f.explanation}</Text>
@@ -105,9 +110,15 @@ export function QgradeUiReportCard({ report }: { report: ExposureReport }) {
           <Text className="text-sm font-semibold text-foreground">Token security (CoinGecko)</Text>
           <Row k="Mint authority flag" v={report.security.cgMintAuthority ?? 'NR'} />
           <Row k="Freeze authority flag" v={report.security.cgFreezeAuthority ?? 'NR'} />
-          <Row k="GeckoTerminal score" v={report.security.gtScore === null ? 'NR' : report.security.gtScore.toFixed(0)} />
+          <Row
+            k="GeckoTerminal score"
+            v={report.security.gtScore === null ? 'NR' : report.security.gtScore.toFixed(0)}
+          />
           <Row k="Holders" v={report.security.holderCount?.toLocaleString('en-US') ?? 'NR'} />
-          <Row k="Top 10 own" v={report.security.top10Percent === null ? 'NR' : `${report.security.top10Percent.toFixed(1)}%`} />
+          <Row
+            k="Top 10 own"
+            v={report.security.top10Percent === null ? 'NR' : `${report.security.top10Percent.toFixed(1)}%`}
+          />
           <Row k="Liquidity" v={usd(report.market.liquidityUsd)} />
         </Card.Body>
       </Card>

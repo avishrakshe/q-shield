@@ -36,11 +36,19 @@ export function QgradeFeatureBackup() {
   })
   const commit = useMutation({
     mutationFn: () =>
-      commitOnDevnet({ owner: owner!, key: key.data!, exists: !!record.data, getTransactionSigner: wallet.getTransactionSigner }),
+      commitOnDevnet({
+        owner: owner!,
+        key: key.data!,
+        exists: !!record.data,
+        getTransactionSigner: wallet.getTransactionSigner,
+      }),
     onSuccess: async (s) => {
       setSig(s)
       await qc.invalidateQueries({ queryKey: ['pq-backup-record', owner] })
-      await notify('Backup key committed', 'Your post-quantum backup key commitment is recorded on the Q-Grade devnet registry.')
+      await notify(
+        'Backup key committed',
+        'Your post-quantum backup key commitment is recorded on the Q-Grade devnet registry.',
+      )
     },
   })
 
@@ -54,9 +62,9 @@ export function QgradeFeatureBackup() {
           <Text className="text-xs font-semibold uppercase tracking-widest text-amber-600">Devnet demo</Text>
           <Card.Title className="text-xl font-bold">Post-quantum backup key</Card.Title>
           <Card.Description className="leading-relaxed">
-            Solana plans a PQ Key Registry (mainnet target 31 March 2027) where each account can commit to a post-quantum backup key. This
-            screen rehearses that flow on Q-Grade&apos;s own devnet program. It is not the official registry and it does not protect
-            mainnet funds.
+            Solana plans a PQ Key Registry (mainnet target 31 March 2027) where each account can commit to a
+            post-quantum backup key. This screen rehearses that flow on Q-Grade&apos;s own devnet program. It is not the
+            official registry and it does not protect mainnet funds.
           </Card.Description>
         </Card.Body>
       </Card>
@@ -75,8 +83,8 @@ export function QgradeFeatureBackup() {
                 <Line k="Self-test (sign + verify)" v={key.data.selfTest ? 'passed' : 'FAILED'} />
                 <Line k="Commitment (SHA-256)" v={`${commitmentHex(key.data).slice(0, 16)}…`} />
                 <Text className="text-xs leading-relaxed text-muted">
-                  Only the 32-byte seed is stored, in Android Keystore-backed secure storage on this device. The key never leaves the
-                  phone unless you export it.
+                  Only the 32-byte seed is stored, in Android Keystore-backed secure storage on this device. The key
+                  never leaves the phone unless you export it.
                 </Text>
                 <Button
                   size="sm"
@@ -118,7 +126,9 @@ export function QgradeFeatureBackup() {
           <Step n={2} title="Commit it on devnet with your wallet" done={!!committed}>
             {!onDevnet ? (
               <>
-                <Text className="text-sm text-muted">The registry demo runs on devnet. Your wallet is set to {cluster.label}.</Text>
+                <Text className="text-sm text-muted">
+                  The registry demo runs on devnet. Your wallet is set to {cluster.label}.
+                </Text>
                 <Button variant="outline" onPress={() => setCluster('solana:devnet' as never)}>
                   Switch to Devnet
                 </Button>

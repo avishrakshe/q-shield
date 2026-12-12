@@ -11,7 +11,12 @@ export default function Layout() {
         name="index"
         options={{
           headerTitle: () => (
-            <ShellUiHeaderTitle foregroundColor={foregroundColor} icon="key-outline" tintColor={tintColor} title="PQ backup" />
+            <ShellUiHeaderTitle
+              foregroundColor={foregroundColor}
+              icon="key-outline"
+              tintColor={tintColor}
+              title="PQ backup"
+            />
           ),
           title: 'PQ backup',
         }}

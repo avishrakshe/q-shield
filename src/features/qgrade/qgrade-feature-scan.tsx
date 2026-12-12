@@ -48,8 +48,8 @@ export function QgradeFeatureScan() {
         <Card.Body className="gap-3">
           <Card.Title className="text-xl font-bold">Check a token</Card.Title>
           <Card.Description className="leading-relaxed">
-            Paste or scan a token address. Q-Shield shows who can mint, freeze or rewrite it, and whether those keys could move to
-            post-quantum protection.
+            Paste or scan a token address. Q-Shield shows who can mint, freeze or rewrite it, and whether those keys
+            could move to post-quantum protection.
           </Card.Description>
           <Input
             autoCapitalize="none"

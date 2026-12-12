@@ -26,8 +26,8 @@ export function QgradeFeatureExposure() {
           <Card.Body className="gap-3">
             <Card.Title className="text-xl font-bold">My exposure</Card.Title>
             <Card.Description className="leading-relaxed">
-              Connect your wallet to see which of your tokens answer to a single key, and what you can do before Solana&apos;s
-              post-quantum registry goes live. Connecting only shares your public address.
+              Connect your wallet to see which of your tokens answer to a single key, and what you can do before
+              Solana&apos;s post-quantum registry goes live. Connecting only shares your public address.
             </Card.Description>
             <WalletUiConnectButton connect={connect} size="lg">
               Connect wallet
@@ -40,10 +40,16 @@ export function QgradeFeatureExposure() {
 }
 
 function Connected({ address }: { address: string }) {
-  const wallet = useQuery({ queryFn: () => fetchWallet(address), queryKey: ['qgrade-wallet', address], staleTime: 5 * 60_000 })
+  const wallet = useQuery({
+    queryFn: () => fetchWallet(address),
+    queryKey: ['qgrade-wallet', address],
+    staleTime: 5 * 60_000,
+  })
   const sgt = useHasSeekerGenesisToken(address as never)
   const backup = useBackupRecord(address)
-  const [seed, setSeedState] = useState<SeedAnswer | null>(() => (storage.getString(`seed:${address}`) as SeedAnswer) ?? null)
+  const [seed, setSeedState] = useState<SeedAnswer | null>(
+    () => (storage.getString(`seed:${address}`) as SeedAnswer) ?? null,
+  )
   const setSeed = (v: SeedAnswer) => {
     storage.set(`seed:${address}`, v)
     setSeedState(v)
@@ -96,7 +102,8 @@ function Summary({ w }: { w: WalletReport }) {
           <View style={{ backgroundColor: '#e85a71', height: '100%', width: `${pct}%` }} />
         </View>
         <Text className="text-sm leading-relaxed text-foreground">
-          {usd(w.valueAtRiskUsd)} ({pct}%) sits in tokens whose mint, freeze or upgrade keys have no post-quantum backup yet.
+          {usd(w.valueAtRiskUsd)} ({pct}%) sits in tokens whose mint, freeze or upgrade keys have no post-quantum backup
+          yet.
           {w.unratedValueUsd > 0 ? ` ${usd(w.unratedValueUsd)} is not rated (NR).` : ''}
         </Text>
         <Text className="text-[11px] text-muted">{w.attribution}</Text>
@@ -118,14 +125,18 @@ function Holdings({ w }: { w: WalletReport }) {
               <View style={{ backgroundColor: '#8885', borderRadius: 14, height: 28, width: 28 }} />
             )}
             <View className="flex-1">
-              <Text className="font-medium text-foreground">{h.symbol ?? `${h.mint.slice(0, 4)}…${h.mint.slice(-4)}`}</Text>
+              <Text className="font-medium text-foreground">
+                {h.symbol ?? `${h.mint.slice(0, 4)}…${h.mint.slice(-4)}`}
+              </Text>
               <Text className="text-xs text-muted">{gradeHint(h.grade)}</Text>
             </View>
             <QgradeUiGradeBadge grade={h.grade} size="sm" />
             <Text className="w-20 text-right font-mono text-sm text-foreground">{usd(h.valueUsd)}</Text>
           </View>
         ))}
-        {w.droppedDust > 0 ? <Text className="text-xs text-muted">{w.droppedDust} tokens under $1 or without a price are not shown.</Text> : null}
+        {w.droppedDust > 0 ? (
+          <Text className="text-xs text-muted">{w.droppedDust} tokens under $1 or without a price are not shown.</Text>
+        ) : null}
       </Card.Body>
     </Card>
   )
@@ -169,13 +180,13 @@ function Checklist({
           </View>
           {seed === 'yes' ? (
             <Note>
-              Good. Solana&apos;s plan (Ed25519-PoKoS) lets seed-derived wallets prove ownership even after the curve is broken. Keep the
-              seed phrase offline; it is what you will need.
+              Good. Solana&apos;s plan (Ed25519-PoKoS) lets seed-derived wallets prove ownership even after the curve is
+              broken. Keep the seed phrase offline; it is what you will need.
             </Note>
           ) : seed === 'no' ? (
             <Note>
-              That recovery path covers seed-derived keys only. Wallets created without a seed (some exchanges, MPC or raw key files) will
-              need another route, such as a registered backup key, once the registry is live.
+              That recovery path covers seed-derived keys only. Wallets created without a seed (some exchanges, MPC or
+              raw key files) will need another route, such as a registered backup key, once the registry is live.
             </Note>
           ) : seed === 'unsure' ? (
             <Note>If your wallet app ever showed you 12 or 24 words to write down, the answer is yes.</Note>
@@ -194,8 +205,8 @@ function Checklist({
         >
           {singleKey.length ? (
             <Note>
-              {singleKey.map((h) => h.symbol ?? h.mint.slice(0, 4)).join(', ')}: their issuers have not moved control to a multisig. You
-              can&apos;t fix this yourself; it&apos;s worth knowing who you depend on.
+              {singleKey.map((h) => h.symbol ?? h.mint.slice(0, 4)).join(', ')}: their issuers have not moved control to
+              a multisig. You can&apos;t fix this yourself; it&apos;s worth knowing who you depend on.
             </Note>
           ) : null}
         </Item>
@@ -234,4 +245,6 @@ function Item({ done, title, children }: { done?: boolean; title: string; childr
   )
 }
 
-const Note = ({ children }: { children: React.ReactNode }) => <Text className="mt-1 text-sm leading-relaxed text-muted">{children}</Text>
+const Note = ({ children }: { children: React.ReactNode }) => (
+  <Text className="mt-1 text-sm leading-relaxed text-muted">{children}</Text>
+)
