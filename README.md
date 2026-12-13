@@ -31,7 +31,7 @@ Q-Shield answers three questions for a Solana user:
 is confirmed. Free: 3 tokens. **Pro (Seeker Genesis Token holders): unlimited**, verified onchain with
 `@solana-mobile/skr-genesis-token`.
 
-## How Solana Mobile is used
+## How Solana is used
 
 - **Mobile Wallet Adapter** via `@wallet-ui/react-native-kit`: connect, and sign-and-send of the registry transaction
   (`register` / `update` on program `FBvWi26i3TLjrXRkKGHknSNFGCwhAbZ82GR41hSMZYud`, devnet). Tested with Fake Wallet
