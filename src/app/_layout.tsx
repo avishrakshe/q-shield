@@ -4,10 +4,18 @@ import '@/features/qgrade/data-access/notifications'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect } from 'react'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
 export default function Layout() {
+  // Expo Router hides the splash on the next animation frame, but drops that frame if the root
+  // remounts first and never retries; the splash then stays on top and swallows every tap.
+  useEffect(() => {
+    SplashScreen.hide()
+  }, [])
+
   return (
     <AppProviders>
       <AppTabs />
