@@ -11,22 +11,10 @@ export default function SettingsLayout() {
       screenOptions={{
         gestureEnabled: true,
         ...navigationHeaderOptions,
+        contentStyle: { backgroundColor: '#0b0907' },
       }}
     >
-      <Stack.Screen
-        name="index"
-        options={{
-          headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="settings-outline"
-              tintColor={tintColor}
-              title="Settings"
-            />
-          ),
-          title: 'Settings',
-        }}
-      />
+      <Stack.Screen name="index" options={{ headerShown: false, title: 'Settings' }} />
       <Stack.Screen
         name="cluster"
         options={{

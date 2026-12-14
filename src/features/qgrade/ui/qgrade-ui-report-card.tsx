@@ -1,5 +1,15 @@
-import { Card } from 'heroui-native/card'
-import { Image, Linking, Pressable, Text, View } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { useEffect, useState } from 'react'
+import { Linking, Text, View } from 'react-native'
+import Animated, {
+  Easing,
+  FadeIn,
+  useAnimatedProps,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated'
+import Svg, { Circle } from 'react-native-svg'
 
 import {
   GRADE_COLOR,
@@ -11,8 +21,35 @@ import {
   type Level,
   type ReportFactor,
 } from '@/features/qgrade/data-access/qgrade-api'
+import {
+  Body,
+  Callout,
+  Eyebrow,
+  H2,
+  KV,
+  Panel,
+  Skeleton,
+  TokenLogo,
+  UiButton,
+  type IconName,
+} from '@/features/ui/ui-kit'
+import { UiPressable } from '@/features/ui/ui-pressable'
+import { C, F } from '@/features/ui/ui-tokens'
 
-const LEVEL_TEXT: Record<Level, string> = { good: 'Low', watch: 'Watch', bad: 'High', nr: 'Info' }
+const LEVEL_TEXT: Record<Level, string> = { good: 'Low risk', watch: 'Watch', bad: 'High risk', nr: 'Info' }
+
+/** how far round the dial each grade fills: AAA closes the ring, D barely starts it */
+const GRADE_FILL: Record<Grade, number> = {
+  AAA: 1,
+  AA: 0.88,
+  A: 0.76,
+  BBB: 0.62,
+  BB: 0.5,
+  B: 0.36,
+  C: 0.24,
+  D: 0.12,
+  NR: 0,
+}
 
 export function QgradeUiGradeBadge({ grade, size = 'md' }: { grade: Grade; size?: 'sm' | 'md' | 'xl' }) {
   const c = GRADE_COLOR[gradeLevel(grade)]
@@ -21,16 +58,79 @@ export function QgradeUiGradeBadge({ grade, size = 'md' }: { grade: Grade; size?
     <View
       accessibilityLabel={`grade ${grade}`}
       style={{
-        alignSelf: 'flex-start',
-        backgroundColor: `${c}22`,
-        borderColor: `${c}88`,
-        borderRadius: size === 'xl' ? 20 : 999,
+        alignItems: 'center',
+        backgroundColor: `${c}1f`,
+        borderColor: `${c}66`,
+        borderRadius: 999,
         borderWidth: 1,
+        minWidth: size === 'sm' ? 40 : 48,
         paddingHorizontal: size === 'xl' ? 18 : 8,
-        paddingVertical: size === 'xl' ? 4 : 2,
+        paddingVertical: size === 'xl' ? 4 : 3,
       }}
     >
-      <Text style={{ color: c, fontSize: font, fontWeight: '800', letterSpacing: 1 }}>{grade}</Text>
+      <Text style={{ color: c, fontFamily: F.display, fontSize: font, letterSpacing: 0.6 }}>{grade}</Text>
+    </View>
+  )
+}
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle)
+
+/** The Q-Grade dial: a 270° gauge that sweeps to the grade, like an instrument needle settling. */
+export function QgradeUiGradeDial({ grade, size = 136 }: { grade: Grade; size?: number }) {
+  const color = GRADE_COLOR[gradeLevel(grade)]
+  const stroke = 11
+  const r = (size - stroke) / 2
+  const circ = 2 * Math.PI * r
+  const arc = circ * 0.75
+  const p = useSharedValue(0)
+  useEffect(() => {
+    p.set(0)
+    p.set(withDelay(150, withTiming(GRADE_FILL[grade], { duration: 1100, easing: Easing.out(Easing.cubic) })))
+  }, [grade, p])
+  const props = useAnimatedProps(() => ({ strokeDashoffset: arc * (1 - p.value) }))
+  return (
+    <View accessibilityLabel={`Q-Grade ${grade}`} style={{ height: size, width: size }}>
+      <Svg height={size} style={{ transform: [{ rotate: '135deg' }] }} width={size}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          fill="none"
+          r={r}
+          stroke={C.panel3}
+          strokeDasharray={`${arc} ${circ}`}
+          strokeLinecap="round"
+          strokeWidth={stroke}
+        />
+        <AnimatedCircle
+          animatedProps={props}
+          cx={size / 2}
+          cy={size / 2}
+          fill="none"
+          r={r}
+          stroke={color}
+          strokeDasharray={`${arc} ${circ}`}
+          strokeLinecap="round"
+          strokeWidth={stroke}
+        />
+      </Svg>
+      <View
+        style={{
+          alignItems: 'center',
+          bottom: 0,
+          justifyContent: 'center',
+          left: 0,
+          position: 'absolute',
+          right: 0,
+          top: 0,
+        }}
+      >
+        <Text style={{ color, fontFamily: F.display, fontSize: grade.length > 2 ? 34 : 40, letterSpacing: -1 }}>
+          {grade}
+        </Text>
+        <Text style={{ color: C.faint, fontFamily: F.medium, fontSize: 10, letterSpacing: 1.4, marginTop: -2 }}>
+          Q-GRADE
+        </Text>
+      </View>
     </View>
   )
 }
@@ -62,81 +162,274 @@ const POWER_VERB: Record<string, string> = {
   upgrade: 'rewrite its program',
   permanent_delegate: "move anyone's balance",
 }
+const POWER_LABEL: Record<string, string> = {
+  mint: 'Mint new supply',
+  freeze: 'Freeze balances',
+  upgrade: 'Rewrite the program',
+  permanent_delegate: "Move anyone's tokens",
+}
+const POWER_ICON: Record<string, IconName> = {
+  mint: 'add-circle-outline',
+  freeze: 'snow-outline',
+  upgrade: 'code-slash-outline',
+  permanent_delegate: 'swap-horizontal-outline',
+}
 
-export function QgradeUiReportCard({ report }: { report: ExposureReport }) {
-  const factors = report.factors.filter((f) => f.id !== 'liquidity')
+type Authority = ExposureReport['authorities'][number]
+
+function holderText(a: Authority): string {
+  switch (a.rotation) {
+    case 'nothing_to_steal':
+      return 'Revoked: no key left'
+    case 'bare_key':
+      return 'One ordinary wallet key'
+    case 'multisig':
+      return a.threshold && a.members ? `Multisig, ${a.threshold} of ${a.members} keys` : 'Multisig'
+    case 'smart_account':
+      return a.threshold && a.members ? `Smart account, ${a.threshold} of ${a.members}` : 'Smart account'
+    case 'program':
+      return 'Held by a program'
+    default:
+      return 'Holder not resolved'
+  }
+}
+
+/** One dot per key an attacker must break; hollow dots are the other signers they could skip. */
+function KeyDots({ a }: { a: Authority }) {
+  if (a.rotation === 'nothing_to_steal') return <Ionicons color={C.good} name="checkmark-circle" size={20} />
+  const need = a.keysToCompromise
+  if (need === null) return <Text style={{ color: C.nr, fontFamily: F.medium, fontSize: 12 }}>NR</Text>
+  const color = need <= 1 ? C.bad : need === 2 ? C.watch : C.good
+  const shown = Math.min(need, 5)
+  const spare = Math.max(0, Math.min((a.members ?? need) - need, 5 - shown))
   return (
-    <View className="gap-4">
-      <Card className="gap-3 p-4">
-        <Card.Body className="gap-3">
-          <View className="flex-row items-center gap-3">
-            {report.imageUrl ? (
-              <Image source={{ uri: report.imageUrl }} style={{ borderRadius: 20, height: 40, width: 40 }} />
-            ) : null}
-            <View className="flex-1">
-              <Card.Title className="text-xl font-bold">{report.symbol ?? report.asset.slice(0, 8)}</Card.Title>
-              {report.name ? <Card.Description>{report.name}</Card.Description> : null}
-            </View>
-            <QgradeUiGradeBadge grade={report.grade} size="xl" />
-          </View>
-          <Text className="text-base leading-relaxed text-foreground">{headline(report)}</Text>
-          <Text className="text-sm leading-relaxed text-muted">{report.summary}</Text>
-        </Card.Body>
-      </Card>
-
-      {factors.map((f) => (
-        <Card key={f.id} className="p-4" style={{ borderLeftColor: GRADE_COLOR[f.level], borderLeftWidth: 3 }}>
-          <Card.Body className="gap-1">
-            <View className="flex-row items-center justify-between">
-              <Text className="flex-1 text-sm text-muted">{f.label}</Text>
-              <Text style={{ color: GRADE_COLOR[f.level], fontSize: 11, fontWeight: '700' }}>
-                {LEVEL_TEXT[f.level]}
-              </Text>
-            </View>
-            <Text className="text-2xl font-bold text-foreground">{factorValue(f)}</Text>
-            <Text className="text-xs leading-relaxed text-muted">{f.explanation}</Text>
-          </Card.Body>
-        </Card>
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 4 }}>
+      {Array.from({ length: shown }, (_, i) => (
+        <View key={`n${i}`} style={{ backgroundColor: color, borderRadius: 5, height: 10, width: 10 }} />
       ))}
-
-      {report.security.crossCheck.map((c) => (
-        <Text key={c} className="rounded-xl bg-yellow-500/10 p-3 text-xs text-foreground">
-          {c}
-        </Text>
+      {Array.from({ length: spare }, (_, i) => (
+        <View
+          key={`s${i}`}
+          style={{ borderColor: `${color}88`, borderRadius: 5, borderWidth: 1.5, height: 10, width: 10 }}
+        />
       ))}
-
-      <Card className="p-4">
-        <Card.Body className="gap-2">
-          <Text className="text-sm font-semibold text-foreground">Token security (CoinGecko)</Text>
-          <Row k="Mint authority flag" v={report.security.cgMintAuthority ?? 'NR'} />
-          <Row k="Freeze authority flag" v={report.security.cgFreezeAuthority ?? 'NR'} />
-          <Row
-            k="GeckoTerminal score"
-            v={report.security.gtScore === null ? 'NR' : report.security.gtScore.toFixed(0)}
-          />
-          <Row k="Holders" v={report.security.holderCount?.toLocaleString('en-US') ?? 'NR'} />
-          <Row
-            k="Top 10 own"
-            v={report.security.top10Percent === null ? 'NR' : `${report.security.top10Percent.toFixed(1)}%`}
-          />
-          <Row k="Liquidity" v={usd(report.market.liquidityUsd)} />
-        </Card.Body>
-      </Card>
-
-      <Pressable onPress={() => Linking.openURL(`${QGRADE_API}/asset/${report.asset}`)}>
-        <Text className="text-center text-sm text-blue-500">Full report and sources on q-grade ↗</Text>
-      </Pressable>
-      <Text className="text-center text-xs text-muted">{report.attribution}</Text>
-      <Text className="text-center text-[11px] leading-relaxed text-muted">{report.disclaimer}</Text>
+      {need > 5 ? <Text style={{ color, fontFamily: F.medium, fontSize: 11 }}>+{need - 5}</Text> : null}
     </View>
   )
 }
 
-function Row({ k, v }: { k: string; v: string }) {
+/** "Key map": every power over the token, who holds it, and how many keys a quantum attacker would need. */
+function KeyMap({ authorities }: { authorities: Authority[] }) {
+  if (!authorities.length) return null
   return (
-    <View className="flex-row justify-between">
-      <Text className="text-sm text-muted">{k}</Text>
-      <Text className="font-mono text-sm text-foreground">{v}</Text>
+    <Panel delay={120}>
+      <View style={{ gap: 2 }}>
+        <Eyebrow>Key map</Eyebrow>
+        <H2>Keys an attacker must break</H2>
+      </View>
+      {authorities.map((a, i) => (
+        <View
+          key={`${a.power}-${i}`}
+          style={{
+            alignItems: 'center',
+            borderTopColor: C.lineSoft,
+            borderTopWidth: i ? 1 : 0,
+            flexDirection: 'row',
+            gap: 12,
+            paddingTop: i ? 12 : 4,
+          }}
+        >
+          <View
+            style={{
+              alignItems: 'center',
+              backgroundColor: C.panel2,
+              borderColor: C.line,
+              borderRadius: 12,
+              borderWidth: 1,
+              height: 38,
+              justifyContent: 'center',
+              width: 38,
+            }}
+          >
+            <Ionicons color={C.accentSoft} name={POWER_ICON[a.power] ?? 'key-outline'} size={18} />
+          </View>
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text style={{ color: C.fg, fontFamily: F.displaySemi, fontSize: 14.5 }}>
+              {POWER_LABEL[a.power] ?? a.power}
+            </Text>
+            <Text style={{ color: C.muted, fontFamily: F.body, fontSize: 12.5 }}>
+              {holderText(a)}
+              {a.pqBackup ? ' · PQ backup ✓' : ''}
+            </Text>
+          </View>
+          <KeyDots a={a} />
+        </View>
+      ))}
+    </Panel>
+  )
+}
+
+function FactorTile({ f, delay }: { f: ReportFactor; delay: number }) {
+  const [open, setOpen] = useState(false)
+  const c = GRADE_COLOR[f.level]
+  return (
+    <Animated.View entering={FadeIn.delay(delay).duration(380)} style={{ width: '48.5%' }}>
+      <UiPressable
+        haptic="select"
+        onPress={() => setOpen((o) => !o)}
+        scaleTo={0.98}
+        style={{
+          backgroundColor: C.panel,
+          borderColor: C.line,
+          borderRadius: 20,
+          borderWidth: 1,
+          gap: 6,
+          minHeight: 118,
+          padding: 14,
+        }}
+      >
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
+          <View style={{ backgroundColor: c, borderRadius: 4, height: 8, width: 8 }} />
+          <Text style={{ color: c, fontFamily: F.medium, fontSize: 11 }}>{LEVEL_TEXT[f.level]}</Text>
+        </View>
+        <Text numberOfLines={1} style={{ color: C.fg, fontFamily: F.display, fontSize: 22, letterSpacing: -0.6 }}>
+          {factorValue(f)}
+        </Text>
+        <Text style={{ color: C.muted, fontFamily: F.medium, fontSize: 12.5, lineHeight: 17 }}>{f.label}</Text>
+        {open ? (
+          <Text style={{ color: C.faint, fontFamily: F.body, fontSize: 12, lineHeight: 17 }}>{f.explanation}</Text>
+        ) : null}
+      </UiPressable>
+    </Animated.View>
+  )
+}
+
+export function QgradeUiReportCard({ report }: { report: ExposureReport }) {
+  const factors = report.factors.filter((f) => f.id !== 'liquidity')
+  const label = report.symbol ?? report.asset.slice(0, 4)
+  return (
+    <View style={{ gap: 14 }}>
+      <Panel glow>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 14 }}>
+          <View style={{ flex: 1, gap: 10 }}>
+            <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
+              <TokenLogo label={label} size={42} uri={report.imageUrl} />
+              <View style={{ flex: 1 }}>
+                <Text
+                  numberOfLines={1}
+                  style={{ color: C.fg, fontFamily: F.display, fontSize: 22, letterSpacing: -0.5 }}
+                >
+                  {label}
+                </Text>
+                {report.name ? (
+                  <Text numberOfLines={1} style={{ color: C.muted, fontFamily: F.body, fontSize: 13 }}>
+                    {report.name}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+            <Text style={{ color: C.faint, fontFamily: 'monospace', fontSize: 11 }}>
+              {report.asset.slice(0, 6)}…{report.asset.slice(-6)}
+            </Text>
+          </View>
+          <QgradeUiGradeDial grade={report.grade} size={124} />
+        </View>
+        <Text style={{ color: C.fg, fontFamily: F.displaySemi, fontSize: 17, letterSpacing: -0.3, lineHeight: 24 }}>
+          {headline(report)}
+        </Text>
+        <Body>{report.summary}</Body>
+      </Panel>
+
+      <KeyMap authorities={report.authorities} />
+
+      {factors.length ? (
+        <View style={{ gap: 10 }}>
+          <View
+            style={{
+              alignItems: 'baseline',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              paddingHorizontal: 4,
+            }}
+          >
+            <Eyebrow>Risk factors</Eyebrow>
+            <Text style={{ color: C.faint, fontFamily: F.body, fontSize: 11.5 }}>Tap a tile for why</Text>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' }}>
+            {factors.map((f, i) => (
+              <FactorTile delay={180 + i * 60} f={f} key={f.id} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      {report.security.crossCheck.map((c) => (
+        <Callout icon="git-compare-outline" key={c} tone="watch">
+          {c}
+        </Callout>
+      ))}
+
+      <Panel delay={240} style={{ gap: 0 }}>
+        <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+          <H2 style={{ fontSize: 17 }}>Token security</H2>
+          <Text style={{ color: C.faint, fontFamily: F.medium, fontSize: 11 }}>via CoinGecko</Text>
+        </View>
+        <KV k="Mint authority flag" v={report.security.cgMintAuthority ?? 'NR'} />
+        <KV k="Freeze authority flag" v={report.security.cgFreezeAuthority ?? 'NR'} />
+        <KV k="GeckoTerminal score" v={report.security.gtScore === null ? 'NR' : report.security.gtScore.toFixed(0)} />
+        <KV k="Holders" v={report.security.holderCount?.toLocaleString('en-US') ?? 'NR'} />
+        <KV
+          k="Top 10 own"
+          v={report.security.top10Percent === null ? 'NR' : `${report.security.top10Percent.toFixed(1)}%`}
+        />
+        <KV k="Liquidity" v={usd(report.market.liquidityUsd)} />
+      </Panel>
+
+      <UiButton
+        icon="open-outline"
+        onPress={() => Linking.openURL(`${QGRADE_API}/asset/${report.asset}`)}
+        variant="secondary"
+      >
+        Full report and sources
+      </UiButton>
+      <View style={{ gap: 6, paddingHorizontal: 8 }}>
+        <Text style={{ color: C.faint, fontFamily: F.medium, fontSize: 11.5, textAlign: 'center' }}>
+          {report.attribution}
+        </Text>
+        <Text style={{ color: C.faint, fontFamily: F.body, fontSize: 11, lineHeight: 16, textAlign: 'center' }}>
+          {report.disclaimer}
+        </Text>
+      </View>
+    </View>
+  )
+}
+
+/** Same silhouette as the report card, so the layout doesn't jump when data lands. */
+export function QgradeUiReportSkeleton() {
+  return (
+    <View style={{ gap: 14 }}>
+      <Panel>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 14 }}>
+          <View style={{ flex: 1, gap: 10 }}>
+            <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
+              <Skeleton h={42} r={21} w={42} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <Skeleton h={18} w="60%" />
+                <Skeleton h={12} w="40%" />
+              </View>
+            </View>
+            <Skeleton h={10} w="50%" />
+          </View>
+          <Skeleton h={124} r={62} w={124} />
+        </View>
+        <Skeleton h={16} />
+        <Skeleton h={16} w="80%" />
+      </Panel>
+      <Panel>
+        <Skeleton h={14} w="30%" />
+        <Skeleton h={38} />
+        <Skeleton h={38} />
+      </Panel>
     </View>
   )
 }

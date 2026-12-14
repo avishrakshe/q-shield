@@ -5,13 +5,14 @@ import { Uniwind, useUniwind } from 'uniwind'
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
 
-const ACTIVE_TINT = '#208AEF'
-const BG_DARK = '#000000'
-const BG_LIGHT = '#FFFFFF'
-const FG_DARK = '#FAFAFA'
-const FG_LIGHT = '#111827'
-const MUTED_DARK = '#A3A3A3'
-const MUTED_LIGHT = '#6B7280'
+// ember palette (see features/ui/ui-tokens.ts); the app is dark-only, so both variants share it
+const ACTIVE_TINT = '#ff7a2f'
+const BG_DARK = '#0b0907'
+const BG_LIGHT = '#0b0907'
+const FG_DARK = '#f6f0e8'
+const FG_LIGHT = '#f6f0e8'
+const MUTED_DARK = '#a69c8f'
+const MUTED_LIGHT = '#a69c8f'
 
 const themes: ThemeOption[] = [
   { label: 'Dark', name: 'dark' },
@@ -46,8 +47,8 @@ export function setTheme(theme: Theme) {
 
 export function useTheme(): UseThemeResult {
   const { hasAdaptiveThemes, theme } = useUniwind()
-  const isDark = theme === 'dark'
-  const isLight = theme === 'light'
+  const isDark = true
+  const isLight = false
   const backgroundColor = isLight ? BG_LIGHT : BG_DARK
   const foregroundColor = isLight ? FG_LIGHT : FG_DARK
   const mutedColor = isLight ? MUTED_LIGHT : MUTED_DARK

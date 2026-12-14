@@ -11,22 +11,10 @@ export default function ToolsLayout() {
       screenOptions={{
         gestureEnabled: true,
         ...navigationHeaderOptions,
+        contentStyle: { backgroundColor: '#0b0907' },
       }}
     >
-      <Stack.Screen
-        name="index"
-        options={{
-          headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="construct-outline"
-              tintColor={tintColor}
-              title="Tools"
-            />
-          ),
-          title: 'Tools',
-        }}
-      />
+      <Stack.Screen name="index" options={{ headerShown: false, title: 'Tools' }} />
       <Stack.Screen name="network" options={{ title: 'Network tools' }} />
       <Stack.Screen name="transaction" options={{ title: 'Transaction tools' }} />
       <Stack.Screen

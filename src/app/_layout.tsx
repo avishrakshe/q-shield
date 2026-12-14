@@ -2,20 +2,41 @@ import '../global.css'
 // defines the background watchlist task at module scope, so Android can run it while the app is closed
 import '@/features/qgrade/data-access/notifications'
 
-import Ionicons from '@expo/vector-icons/Ionicons'
+import {
+  InterTight_400Regular,
+  InterTight_500Medium,
+  InterTight_600SemiBold,
+  InterTight_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter-tight'
 import { Tabs } from 'expo-router/js-tabs'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
+import { Uniwind } from 'uniwind'
+
 import { AppProviders } from '@/features/core/data-access/app-providers'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { UiTabBar } from '@/features/ui/ui-tab-bar'
+import { C } from '@/features/ui/ui-tokens'
+
+// Q-Shield is dark-only, like q-grade.vercel.app
+Uniwind.setTheme('dark')
 
 export default function Layout() {
+  const [fontsLoaded, fontError] = useFonts({
+    InterTight_400Regular,
+    InterTight_500Medium,
+    InterTight_600SemiBold,
+    InterTight_700Bold,
+  })
+  const ready = fontsLoaded || !!fontError
+
   // Expo Router hides the splash on the next animation frame, but drops that frame if the root
   // remounts first and never retries; the splash then stays on top and swallows every tap.
   useEffect(() => {
-    SplashScreen.hide()
-  }, [])
+    if (ready) SplashScreen.hide()
+  }, [ready])
 
+  if (!ready) return null
   return (
     <AppProviders>
       <AppTabs />
@@ -24,77 +45,22 @@ export default function Layout() {
 }
 
 function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
-
   return (
     <Tabs
       screenOptions={{
+        animation: 'fade',
         headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
+        sceneStyle: { backgroundColor: C.bg },
         tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
-        tabBarStyle: {
-          backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
-        },
       }}
+      tabBar={(props) => <UiTabBar {...props} />}
     >
-      <Tabs.Screen
-        name="scan"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'scan' : 'scan-outline'} size={size} />
-          ),
-          title: 'Scan',
-        }}
-      />
-      <Tabs.Screen
-        name="exposure"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'pie-chart' : 'pie-chart-outline'} size={size} />
-          ),
-          title: 'Exposure',
-        }}
-      />
-      <Tabs.Screen
-        name="backup"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'key' : 'key-outline'} size={size} />
-          ),
-          title: 'Backup',
-        }}
-      />
-      <Tabs.Screen
-        name="(wallet)"
-        options={{
-          href: null,
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
-          ),
-          title: 'Wallet',
-        }}
-      />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
-          ),
-          title: 'Tools',
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
-          title: 'Settings',
-        }}
-      />
+      <Tabs.Screen name="scan" options={{ title: 'Scan' }} />
+      <Tabs.Screen name="exposure" options={{ title: 'Exposure' }} />
+      <Tabs.Screen name="backup" options={{ title: 'Backup' }} />
+      <Tabs.Screen name="(wallet)" options={{ href: null, title: 'Wallet' }} />
+      <Tabs.Screen name="tools" options={{ title: 'Wallet' }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
     </Tabs>
   )
 }

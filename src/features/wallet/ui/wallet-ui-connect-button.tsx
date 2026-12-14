@@ -1,7 +1,8 @@
-import { Button, type ButtonRootProps } from 'heroui-native/button'
+import type { ButtonRootProps } from 'heroui-native/button'
 import { useToast } from 'heroui-native/toast'
 import type { PropsWithChildren } from 'react'
 
+import { UiButton } from '@/features/ui/ui-kit'
 import { formatError } from '@/features/wallet/util/format-error'
 
 const WALLET_CONNECT_TOAST_ID = 'wallet-connect-error'
@@ -71,8 +72,12 @@ export function WalletUiConnectButton({
   }
 
   return (
-    <Button size={size} onPress={() => void handleConnect()}>
+    <UiButton
+      icon="wallet-outline"
+      onPress={() => void handleConnect()}
+      size={size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : 'md'}
+    >
       {children}
-    </Button>
+    </UiButton>
   )
 }

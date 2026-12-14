@@ -3,3 +3,92 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/*
+  Q-Shield "ember": the same warm-dark system as q-grade.vercel.app.
+  Grade hues (verdigris / brass / cinnabar) were validated on #0b0907 and #15110e for the website.
+  Both variants carry the ember palette: the app is dark-only, like the site.
+*/
+@layer theme {
+  :root {
+    @variant light {
+      --background: #0b0907;
+      --foreground: #f6f0e8;
+      --surface: #15110e;
+      --surface-foreground: #f6f0e8;
+      --surface-secondary: #1e1915;
+      --surface-secondary-foreground: #f6f0e8;
+      --surface-tertiary: #262019;
+      --surface-tertiary-foreground: #f6f0e8;
+      --overlay: #1e1915;
+      --overlay-foreground: #f6f0e8;
+      --backdrop: rgba(0, 0, 0, 0.55);
+      --muted: #a69c8f;
+      --default: #262019;
+      --default-foreground: #f6f0e8;
+      --fill: rgba(246, 240, 232, 0.07);
+      --fill-hover: rgba(246, 240, 232, 0.1);
+      --accent: #ff7a2f;
+      --accent-foreground: #140d08;
+      --field-background: #15110e;
+      --field-foreground: #f6f0e8;
+      --field-placeholder: #6e655a;
+      --field-border: #2b241e;
+      --success: #3cae9a;
+      --success-foreground: #0b0907;
+      --warning: #c4962f;
+      --warning-foreground: #0b0907;
+      --danger: #e85a71;
+      --danger-foreground: #0b0907;
+      --segment: #2b241e;
+      --segment-foreground: #f6f0e8;
+      --border: #2b241e;
+      --separator: #2b241e;
+      --focus: #ff7a2f;
+      --link: #ffb27a;
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+      --field-shadow: 0 0 0 1px #2b241e;
+    }
+
+    @variant dark {
+      --background: #0b0907;
+      --foreground: #f6f0e8;
+      --surface: #15110e;
+      --surface-foreground: #f6f0e8;
+      --surface-secondary: #1e1915;
+      --surface-secondary-foreground: #f6f0e8;
+      --surface-tertiary: #262019;
+      --surface-tertiary-foreground: #f6f0e8;
+      --overlay: #1e1915;
+      --overlay-foreground: #f6f0e8;
+      --backdrop: rgba(0, 0, 0, 0.55);
+      --muted: #a69c8f;
+      --default: #262019;
+      --default-foreground: #f6f0e8;
+      --fill: rgba(246, 240, 232, 0.07);
+      --fill-hover: rgba(246, 240, 232, 0.1);
+      --accent: #ff7a2f;
+      --accent-foreground: #140d08;
+      --field-background: #15110e;
+      --field-foreground: #f6f0e8;
+      --field-placeholder: #6e655a;
+      --field-border: #2b241e;
+      --success: #3cae9a;
+      --success-foreground: #0b0907;
+      --warning: #c4962f;
+      --warning-foreground: #0b0907;
+      --danger: #e85a71;
+      --danger-foreground: #0b0907;
+      --segment: #2b241e;
+      --segment-foreground: #f6f0e8;
+      --border: #2b241e;
+      --separator: #2b241e;
+      --focus: #ff7a2f;
+      --link: #ffb27a;
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+      --field-shadow: 0 0 0 1px #2b241e;
+    }
+  }
+}

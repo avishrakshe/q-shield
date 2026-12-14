@@ -11,10 +11,10 @@ type ShellUiPageProps = PropsWithChildren<{
 export function ShellUiPage({ centered, contentClassName, contentContainerClassName, children }: ShellUiPageProps) {
   return (
     <ScrollView
-      className="flex-1 bg-white dark:bg-black"
+      className="flex-1 bg-background"
       contentContainerStyle={{ flexGrow: 1 }}
       contentContainerClassName={cn(
-        'gap-6 px-4 py-2',
+        'gap-6 px-4 pt-2 pb-36',
         {
           'flex-grow justify-center ': centered,
         },
