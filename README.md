@@ -67,14 +67,14 @@ token, and a checklist before Q-Day.
 
 ## What Q-Shield does
 
-| # | Feature | What the user gets |
-|---|---------|--------------------|
-| 1 | **Scan a token** (camera QR, paste, or clipboard) | A **Q-Grade** from AAA to D (or NR). A plain-language headline such as *"Nobody can mint, freeze or change this token any more"*. A **key map** showing who holds the mint, freeze, upgrade and permanent-delegate authorities, and how many keys an attacker must break. Also value at risk, holder concentration, liquidity, the migration path and CoinGecko security flags. |
-| 2 | **Home dashboard** | The Solana PQ index: tokens rated, $ value behind single keys, the grade mix and a countdown to the PQ registry. Also the **most exposed** large tokens, the **safest blue chips**, tokens under **shared control**, and your watchlist. |
-| 3 | **Wallet exposure** | Connect with **Mobile Wallet Adapter**, or check any address read-only. Every holding is priced and graded. You see the value at risk, the number of tokens that depend on a single key, and a **4-step readiness checklist**. |
-| 4 | **Post-quantum backup** | The app generates an **ML-DSA-44 (FIPS 204)** key pair on the phone and runs a sign/verify self-test. The seed is stored in hardware-backed secure storage. The app then **commits the key's SHA-256 hash onchain** to a devnet registry, in a transaction your wallet signs through MWA. |
-| 5 | **Watchlist and alerts** | Watched tokens are re-checked in the background (Android WorkManager). A **push notification** fires when a grade drops or an authority holder changes. The free tier watches 3 tokens. **Seeker Genesis Token holders get an unlimited watchlist**, verified onchain. |
-| 6 | **Wallet tab** | **Sign In With Solana**, sign message, sign transaction and sign-and-send, plus your **.skr domain**. |
+| #   | Feature                                           | What the user gets                                                                                                                                                                                                                                                                                                                                                              |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Scan a token** (camera QR, paste, or clipboard) | A **Q-Grade** from AAA to D (or NR). A plain-language headline such as _"Nobody can mint, freeze or change this token any more"_. A **key map** showing who holds the mint, freeze, upgrade and permanent-delegate authorities, and how many keys an attacker must break. Also value at risk, holder concentration, liquidity, the migration path and CoinGecko security flags. |
+| 2   | **Home dashboard**                                | The Solana PQ index: tokens rated, $ value behind single keys, the grade mix and a countdown to the PQ registry. Also the **most exposed** large tokens, the **safest blue chips**, tokens under **shared control**, and your watchlist.                                                                                                                                        |
+| 3   | **Wallet exposure**                               | Connect with **Mobile Wallet Adapter**, or check any address read-only. Every holding is priced and graded. You see the value at risk, the number of tokens that depend on a single key, and a **4-step readiness checklist**.                                                                                                                                                  |
+| 4   | **Post-quantum backup**                           | The app generates an **ML-DSA-44 (FIPS 204)** key pair on the phone and runs a sign/verify self-test. The seed is stored in hardware-backed secure storage. The app then **commits the key's SHA-256 hash onchain** to a devnet registry, in a transaction your wallet signs through MWA.                                                                                       |
+| 5   | **Watchlist and alerts**                          | Watched tokens are re-checked in the background (Android WorkManager). A **push notification** fires when a grade drops or an authority holder changes. The free tier watches 3 tokens. **Seeker Genesis Token holders get an unlimited watchlist**, verified onchain.                                                                                                          |
+| 6   | **Wallet tab**                                    | **Sign In With Solana**, sign message, sign transaction and sign-and-send, plus your **.skr domain**.                                                                                                                                                                                                                                                                           |
 
 > Grades are transparent heuristics of exposure and readiness. They are **not security audits**. Q-Shield never says
 > a key is broken. The backup registry is **Q-Grade's devnet prototype, not the official Solana PQ Key Registry**.
@@ -91,7 +91,7 @@ token, and a checklist before Q-Day.
 
 ### Demo video
 
-▶ **Demo video (under 3 minutes):** *the link is added at submission.* It shows a token scan, the home index,
+▶ **Demo video (under 3 minutes):** _the link is added at submission._ It shows a token scan, the home index,
 connecting with the wallet, the wallet exposure screen, the post-quantum backup committed on devnet, and watchlist
 alerts.
 
@@ -105,16 +105,16 @@ You need an Android phone or emulator. A Seeker is optional.
 2. **Install a wallet.** On a Seeker, use its built-in Seed Vault wallet. Anywhere else, use Phantom, Solflare or
    the **Fake Wallet**: run `npx solana-mobile@latest device install fakewallet`, or get it from the
    [MWA releases page](https://github.com/solana-mobile/mobile-wallet-adapter/releases).
-3. **Scan a token.** On *Scan*, tap a token in **Most exposed**, or paste
+3. **Scan a token.** On _Scan_, tap a token in **Most exposed**, or paste
    `JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN` (JUP, rated AAA). A token's first report pulls live CoinGecko data
    and can take about 20 s. Later lookups are instant.
-4. **Connect and sign.** Open *Exposure* → **Connect wallet**. MWA opens your wallet. Approve it and your holdings
+4. **Connect and sign.** Open _Exposure_ → **Connect wallet**. MWA opens your wallet. Approve it and your holdings
    are priced and graded.
-5. **Sign an onchain transaction.** Open *Backup* → **Generate backup key** → **Commit on devnet**. Your wallet signs
-   a devnet transaction to the registry program. Set the cluster to devnet in *Settings*; it is the default. You need
+5. **Sign an onchain transaction.** Open _Backup_ → **Generate backup key** → **Commit on devnet**. Your wallet signs
+   a devnet transaction to the registry program. Set the cluster to devnet in _Settings_; it is the default. You need
    a little devnet SOL, which [faucet.solana.com](https://faucet.solana.com) provides.
 6. **Try the rest.** Tap **Watch** on a report to add it to your watchlist. Notifications arrive when something
-   changes. The *Wallet* tab has Sign In With Solana and sign-message.
+   changes. The _Wallet_ tab has Sign In With Solana and sign-message.
 
 ## How the CoinGecko API is used
 
@@ -122,12 +122,12 @@ CoinGecko data drives every grade, price and risk figure in the app. The app **n
 **no API key ships in the APK**. Every request goes to the Q-Grade backend, which keeps the key server-side
 ([`qgrade-api.ts`](src/features/qgrade/data-access/qgrade-api.ts)).
 
-| App screen | Backend route (Q-Grade) | CoinGecko endpoints behind it | What the data drives |
-|---|---|---|---|
-| Token report | [`GET /api/v1/report/:mint`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/report/%5Bmint%5D/route.ts) | `/onchain/networks/solana/tokens/{address}/info` (security: mint/freeze authority, flags) · `/onchain/networks/solana/tokens/{address}/top_holders` · `/onchain/networks/solana/tokens/{address}/pools` · `/onchain/networks/solana/tokens/multi/{addresses}` | Grade, key map, holder concentration, liquidity, value at risk, security flags |
-| Wallet exposure | [`GET /api/v1/wallet/:address`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/wallet/%5Baddress%5D/route.ts) | `/onchain/simple/networks/solana/token_price/{addresses}` · `/onchain/networks/solana/tokens/multi/{addresses}` | USD value of each holding, value at risk, names and logos |
-| Home index | [`GET /api/v1/index`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/index/route.ts) | Snapshot built by the Q-Grade scanner from `/coins/markets` · `/coins/list` (Solana mints) · `/onchain/pools/megafilter` · `/onchain/networks/solana/tokens/multi/{addresses}` · `/onchain/networks/solana/tokens/{address}/info` | 403-asset universe, $ behind single keys, most exposed / safest / shared lists, market caps |
-| Token logos | [`GET /api/v1/img`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/img/route.ts) | CoinGecko image CDN (allowlisted proxy) | Logos on networks that block the CDN |
+| App screen      | Backend route (Q-Grade)                                                                                                             | CoinGecko endpoints behind it                                                                                                                                                                                                                                 | What the data drives                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Token report    | [`GET /api/v1/report/:mint`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/report/%5Bmint%5D/route.ts)       | `/onchain/networks/solana/tokens/{address}/info` (security: mint/freeze authority, flags) · `/onchain/networks/solana/tokens/{address}/top_holders` · `/onchain/networks/solana/tokens/{address}/pools` · `/onchain/networks/solana/tokens/multi/{addresses}` | Grade, key map, holder concentration, liquidity, value at risk, security flags              |
+| Wallet exposure | [`GET /api/v1/wallet/:address`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/wallet/%5Baddress%5D/route.ts) | `/onchain/simple/networks/solana/token_price/{addresses}` · `/onchain/networks/solana/tokens/multi/{addresses}`                                                                                                                                               | USD value of each holding, value at risk, names and logos                                   |
+| Home index      | [`GET /api/v1/index`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/index/route.ts)                          | Snapshot built by the Q-Grade scanner from `/coins/markets` · `/coins/list` (Solana mints) · `/onchain/pools/megafilter` · `/onchain/networks/solana/tokens/multi/{addresses}` · `/onchain/networks/solana/tokens/{address}/info`                             | 403-asset universe, $ behind single keys, most exposed / safest / shared lists, market caps |
+| Token logos     | [`GET /api/v1/img`](https://github.com/avishrakshe/Q-Grade/blob/main/apps/web/app/api/v1/img/route.ts)                              | CoinGecko image CDN (allowlisted proxy)                                                                                                                                                                                                                       | Logos on networks that block the CDN                                                        |
 
 All endpoint calls are in [`packages/core/src/cg/endpoints.ts`](https://github.com/avishrakshe/Q-Grade/blob/main/packages/core/src/cg/endpoints.ts)
 in the backend repo.
@@ -135,22 +135,22 @@ in the backend repo.
 **Attribution.** The attribution line that the backend returns is shown under every report, wallet summary and the
 home index:
 [report card](src/features/qgrade/ui/qgrade-ui-report-card.tsx), [exposure](src/features/qgrade/qgrade-feature-exposure.tsx),
-[home](src/features/qgrade/qgrade-feature-scan.tsx). There is also a *"via CoinGecko"* label on security flags and a
-*Data by CoinGecko* link in Settings. The app follows the
+[home](src/features/qgrade/qgrade-feature-scan.tsx). There is also a _"via CoinGecko"_ label on security flags and a
+_Data by CoinGecko_ link in Settings. The app follows the
 [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana Mobile is used
 
-| Capability | How Q-Shield uses it | Code |
-|---|---|---|
-| **Official template** | Scaffolded with `npx solana-mobile@latest create --template expo-kit-wallet` | [`package.json`](package.json) |
-| **Mobile Wallet Adapter: connect** | The Exposure screen connects the wallet and reads its holdings | [`qgrade-feature-exposure.tsx`](src/features/qgrade/qgrade-feature-exposure.tsx) (`useMobileWallet().connect`) |
-| **MWA: sign and send** | The PQ backup `register` / `update` instruction is built with `@solana/kit`. It writes a 32-byte commitment and a scheme mask to the PDA `["backup", owner]` and is sent with `signAndSendTransactionMessageWithSigners` | [`pq-backup.ts`](src/features/qgrade/data-access/pq-backup.ts) |
-| **Onchain program** | Anchor program `FBvWi26i3TLjrXRkKGHknSNFGCwhAbZ82GR41hSMZYud` on **devnet**. The app reads the record back to show *confirmed* | [program source](https://github.com/avishrakshe/Q-Grade/blob/main/programs/backup_registry/programs/backup_registry/src/lib.rs) |
-| **Sign In With Solana** | SIWS, sign message and sign transaction in the Wallet tab | [`execute-wallet-sign-in.tsx`](src/features/wallet/util/execute-wallet-sign-in.tsx) |
-| **Seeker Genesis Token** | SGT holders get an unlimited watchlist (Pro), checked onchain with `@solana-mobile/skr-genesis-token` | [`use-has-seeker-genesis-token.ts`](src/features/wallet/data-access/use-has-seeker-genesis-token.ts) |
-| **SKR domains** | Shows the wallet's primary `.skr` name | [`use-get-primary-skr-domain.ts`](src/features/wallet/data-access/use-get-primary-skr-domain.ts) |
-| **Solana RPC** | Mainnet RPC on the device for the SGT and `.skr` lookups, and devnet RPC to read the backup record back. The backend reads balances and authorities | [`mainnet-rpc.ts`](src/features/wallet/data-access/mainnet-rpc.ts) |
+| Capability                         | How Q-Shield uses it                                                                                                                                                                                                     | Code                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Official template**              | Scaffolded with `npx solana-mobile@latest create --template expo-kit-wallet`                                                                                                                                             | [`package.json`](package.json)                                                                                                  |
+| **Mobile Wallet Adapter: connect** | The Exposure screen connects the wallet and reads its holdings                                                                                                                                                           | [`qgrade-feature-exposure.tsx`](src/features/qgrade/qgrade-feature-exposure.tsx) (`useMobileWallet().connect`)                  |
+| **MWA: sign and send**             | The PQ backup `register` / `update` instruction is built with `@solana/kit`. It writes a 32-byte commitment and a scheme mask to the PDA `["backup", owner]` and is sent with `signAndSendTransactionMessageWithSigners` | [`pq-backup.ts`](src/features/qgrade/data-access/pq-backup.ts)                                                                  |
+| **Onchain program**                | Anchor program `FBvWi26i3TLjrXRkKGHknSNFGCwhAbZ82GR41hSMZYud` on **devnet**. The app reads the record back to show _confirmed_                                                                                           | [program source](https://github.com/avishrakshe/Q-Grade/blob/main/programs/backup_registry/programs/backup_registry/src/lib.rs) |
+| **Sign In With Solana**            | SIWS, sign message and sign transaction in the Wallet tab                                                                                                                                                                | [`execute-wallet-sign-in.tsx`](src/features/wallet/util/execute-wallet-sign-in.tsx)                                             |
+| **Seeker Genesis Token**           | SGT holders get an unlimited watchlist (Pro), checked onchain with `@solana-mobile/skr-genesis-token`                                                                                                                    | [`use-has-seeker-genesis-token.ts`](src/features/wallet/data-access/use-has-seeker-genesis-token.ts)                            |
+| **SKR domains**                    | Shows the wallet's primary `.skr` name                                                                                                                                                                                   | [`use-get-primary-skr-domain.ts`](src/features/wallet/data-access/use-get-primary-skr-domain.ts)                                |
+| **Solana RPC**                     | Mainnet RPC on the device for the SGT and `.skr` lookups, and devnet RPC to read the backup record back. The backend reads balances and authorities                                                                      | [`mainnet-rpc.ts`](src/features/wallet/data-access/mainnet-rpc.ts)                                                              |
 
 ## Why it only makes sense on a phone
 
@@ -159,20 +159,20 @@ home index:
 - **Push notifications and background work:** the watchlist re-checks in the background and alerts you when a
   token's control changes ([`notifications.ts`](src/features/qgrade/data-access/notifications.ts)).
 - **Hardware-backed key storage:** the ML-DSA backup seed lives in Android Keystore through `expo-secure-store`,
-  set to *when unlocked, this device only* ([`pq-backup.ts`](src/features/qgrade/data-access/pq-backup.ts)).
+  set to _when unlocked, this device only_ ([`pq-backup.ts`](src/features/qgrade/data-access/pq-backup.ts)).
 - **The wallet is on the device:** MWA and the Seeker's Seed Vault sign the registry commitment, and no key leaves
   the phone.
 
 ## Where each judging criterion is met in the code
 
-| Criterion | Evidence |
-|---|---|
-| **Usefulness** | It answers a real question before you buy a token, and one before Q-Day. The home index shows the scale ($16.22B behind single keys). Watchlist alerts bring users back every week. |
-| **CoinGecko data at work** | CoinGecko security, holder, pool and price data are the inputs to every grade. See the [table above](#how-the-coingecko-api-is-used) and the [backend endpoints](https://github.com/avishrakshe/Q-Grade/blob/main/packages/core/src/cg/endpoints.ts). |
-| **Execution** | Release APK in [GitHub Releases](https://github.com/avishrakshe/q-shield/releases/latest). Tested on a physical Android phone. Timeouts, retries, skeletons, error states and logo fallbacks are in [`qgrade-feature-scan.tsx`](src/features/qgrade/qgrade-feature-scan.tsx) and [`ui-kit.tsx`](src/features/ui/ui-kit.tsx). |
-| **Solana integration** | MWA connect and sign, a real onchain program write and read-back, SIWS, plus SGT and SKR. See [How Solana Mobile is used](#how-solana-mobile-is-used). |
-| **Design and demo** | A custom design system ([`ui-tokens.ts`](src/features/ui/ui-tokens.ts)) with motion presets ([`ui-motion.ts`](src/features/ui/ui-motion.ts)) and a plain-language copy for every grade ([`qgrade-ui-report-card.tsx`](src/features/qgrade/ui/qgrade-ui-report-card.tsx)). |
-| **Seeker bonus** | SGT-gated Pro tier, `.skr` names, and an arm64 release build ready for the dApp Store. |
+| Criterion                  | Evidence                                                                                                                                                                                                                                                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Usefulness**             | It answers a real question before you buy a token, and one before Q-Day. The home index shows the scale ($16.22B behind single keys). Watchlist alerts bring users back every week.                                                                                                                                          |
+| **CoinGecko data at work** | CoinGecko security, holder, pool and price data are the inputs to every grade. See the [table above](#how-the-coingecko-api-is-used) and the [backend endpoints](https://github.com/avishrakshe/Q-Grade/blob/main/packages/core/src/cg/endpoints.ts).                                                                        |
+| **Execution**              | Release APK in [GitHub Releases](https://github.com/avishrakshe/q-shield/releases/latest). Tested on a physical Android phone. Timeouts, retries, skeletons, error states and logo fallbacks are in [`qgrade-feature-scan.tsx`](src/features/qgrade/qgrade-feature-scan.tsx) and [`ui-kit.tsx`](src/features/ui/ui-kit.tsx). |
+| **Solana integration**     | MWA connect and sign, a real onchain program write and read-back, SIWS, plus SGT and SKR. See [How Solana Mobile is used](#how-solana-mobile-is-used).                                                                                                                                                                       |
+| **Design and demo**        | A custom design system ([`ui-tokens.ts`](src/features/ui/ui-tokens.ts)) with motion presets ([`ui-motion.ts`](src/features/ui/ui-motion.ts)) and a plain-language copy for every grade ([`qgrade-ui-report-card.tsx`](src/features/qgrade/ui/qgrade-ui-report-card.tsx)).                                                    |
+| **Seeker bonus**           | SGT-gated Pro tier, `.skr` names, and an arm64 release build ready for the dApp Store.                                                                                                                                                                                                                                       |
 
 ## Architecture
 
@@ -201,13 +201,13 @@ flowchart LR
   UI --> KS
 ```
 
-| Layer | Stack |
-|---|---|
-| App | Expo SDK 58, React Native 0.88, expo-router, Reanimated 4, TanStack Query, Uniwind |
-| Solana | `@wallet-ui/react-native-kit` (MWA), `@solana/kit`, `@solana-mobile/skr-genesis-token`, `@solana-mobile/skr-domain` |
-| Post-quantum | `@noble/post-quantum` (ML-DSA-44), `expo-secure-store` |
-| Device | `expo-camera`, `expo-notifications`, `expo-background-task` |
-| Backend | Next.js on Vercel ([avishrakshe/Q-Grade](https://github.com/avishrakshe/Q-Grade)), with CoinGecko Pro API + Solana RPC |
+| Layer        | Stack                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| App          | Expo SDK 58, React Native 0.88, expo-router, Reanimated 4, TanStack Query, Uniwind                                     |
+| Solana       | `@wallet-ui/react-native-kit` (MWA), `@solana/kit`, `@solana-mobile/skr-genesis-token`, `@solana-mobile/skr-domain`    |
+| Post-quantum | `@noble/post-quantum` (ML-DSA-44), `expo-secure-store`                                                                 |
+| Device       | `expo-camera`, `expo-notifications`, `expo-background-task`                                                            |
+| Backend      | Next.js on Vercel ([avishrakshe/Q-Grade](https://github.com/avishrakshe/Q-Grade)), with CoinGecko Pro API + Solana RPC |
 
 ## Setup and build
 
