@@ -14,6 +14,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 
+import { QGRADE_API } from '@/features/qgrade/data-access/qgrade-api'
 import { rise } from '@/features/ui/ui-motion'
 import { UiPressable } from '@/features/ui/ui-pressable'
 import { C, F, TAB_BAR_CLEARANCE } from '@/features/ui/ui-tokens'
@@ -263,13 +264,21 @@ export function Skeleton({
 }
 
 /** CoinGecko logo with a monogram fallback, so a blocked or missing image never leaves a hole. */
+/** Logos load through the Q-Grade proxy first (some networks block CoinGecko's image CDN), then directly. */
+function logoSources(uri: string | null): string[] {
+  if (!uri) return []
+  return [`${QGRADE_API}/api/v1/img?u=${encodeURIComponent(uri)}`, uri]
+}
+
 export function TokenLogo({ uri, label, size = 40 }: { uri: string | null; label: string; size?: number }) {
-  const [failed, setFailed] = useState(false)
-  if (uri && !failed)
+  const [attempt, setAttempt] = useState(0)
+  const src = logoSources(uri)[attempt]
+  if (src)
     return (
       <Image
-        onError={() => setFailed(true)}
-        source={{ headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android) Q-Shield' }, uri }}
+        key={src}
+        onError={() => setAttempt((a) => a + 1)}
+        source={{ headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android) Q-Shield' }, uri: src }}
         style={{ backgroundColor: C.panel2, borderRadius: size / 2, height: size, width: size }}
       />
     )
