@@ -81,13 +81,12 @@ token, and a checklist before Q-Day.
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screens/home.png" width="300" alt="Home: Solana PQ index, quick actions, most exposed tokens" />
-  &nbsp;&nbsp;
-  <img src="docs/screens/report.png" width="300" alt="Token report: Q-Grade dial, plain-language headline, key map" />
-</p>
+|                                                      Home                                                       |                                                     Token report                                                     |                                                     Wallet exposure                                                      |                                                          PQ backup                                                          |
+| :-------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screens/home.png" width="200" alt="Home: Solana PQ index, quick actions, most exposed tokens" /> | <img src="docs/screens/report.png" width="200" alt="Token report: Q-Grade dial, plain-language headline, key map" /> | <img src="docs/screens/exposure.png" width="200" alt="Wallet exposure: $427M priced, $397M at risk, per-token grades" /> | <img src="docs/screens/backup.png" width="200" alt="Post-quantum backup: devnet rehearsal, connect wallet, how it works" /> |
+|          The live PQ index: 403 tokens rated, $16.22B behind single keys, and the most exposed tokens           |                               Q-Grade dial, a plain-language headline and the key map                                |                 A read-only check of a public wallet: 93% of its value depends on keys with no PQ backup                 |                     An ML-DSA-44 key generated on the phone, then committed on devnet with your wallet                      |
 
-<p align="center"><sub>Left: the home dashboard with live index data. Right: a token report with the Q-Grade dial, the headline and the key map. Both are real screenshots from a OnePlus Android phone running the release APK.</sub></p>
+<p align="center"><sub>Real screenshots from a OnePlus Android phone running the release APK. The status bar is blanked.</sub></p>
 
 ### Demo video
 
